@@ -1042,11 +1042,12 @@ COLLISION_UNPACK_LOOP:
         OR      C
         RET     Z
         LD      A,(COLLISION_PACKED)
+        AND     0F0h
         RRCA
         RRCA
         RRCA
         RRCA
-        AND     00Fh
+        OR      A
         RLCA
         RLCA
         RLCA
