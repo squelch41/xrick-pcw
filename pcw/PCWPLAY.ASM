@@ -606,12 +606,20 @@ AIR_TRY_PREVIOUS_ROOM:
         RET
 
 AIR_TRY_MOVE:
+        ; Preserve vertical collision mode (01h/02h) while falling - don't switch to horizontal!
+        LD      A,(AIR_STEER)
+        OR      A                    ; If air-steering disabled, use current mode
+        JP      Z,AIR_TRY_MOVE_NO_MODE_CHANGE
+        LD      HL,(JUMP_VELOCITY)  ; Check if falling
+        BIT     7,H                  ; Bit 7 set = falling
+        JP      Z,AIR_TRY_MOVE_USE_CURRENT
+        ; Falling: preserve vertical collision mode, don't switch to horizontal!
+        RET
+AIR_TRY_MOVE_NO_MODE_CHANGE:
+AIR_TRY_MOVE_USE_CURRENT:
         LD      (CANDIDATE_X),A
         LD      A,(PLAYER_SCREEN_Y)
         LD      (AIR_CHECK_Y),A
-        LD      A,(CANDIDATE_X)
-        XOR     A
-        LD      (AIR_CHECK_MODE),A
         LD      A,(CANDIDATE_X)
         CALL    CHECK_AIR_POSITION
         RET     C
