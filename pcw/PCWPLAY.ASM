@@ -1041,18 +1041,15 @@ COLLISION_UNPACK_LOOP:
         LD      A,B
         OR      C
         RET     Z
+        ; Second nibble (flags 4-7) from same source byte
         LD      A,(COLLISION_PACKED)
-        AND     0F0h
+        AND     0F0h              ; Extract bits 4-7
         RRCA
         RRCA
         RRCA
-        RRCA
-        OR      A
-        RLCA
-        RLCA
-        RLCA
-        RLCA
-        LD      (DE),A
+        RRCA                     ; Now in bits 0-3
+        OR      A                 ; Combine with first nibble (flags 0-3)
+        LD      (DE),A           ; Store immediately - flags 4-7 are now at bit positions 0-3!
         INC     DE
         DEC     BC
         LD      A,B
